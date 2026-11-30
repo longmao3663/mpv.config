@@ -128,6 +128,10 @@ class Fixture(BaseHTTPRequestHandler):
             else:
                 self.reply(code=401)
             return
+        if path == "/fixture.mkv":
+            assert self.headers.get("Authorization") is None
+            self.send(server.clip, "video/x-matroska")
+            return
         if self.headers.get("Authorization") != TOKEN:
             self.reply(code=401)
             return
@@ -197,7 +201,8 @@ def player(root, exe, script):
                                  "--script=" + str(script), "--script=" + str(stub), "--input-ipc-server=" + str(ipc)],
                                 stdout=output, stderr=output,
                                 env={**os.environ, "TMPDIR": str(root), "XDG_CACHE_HOME": str(root / "cache"),
-                                     "PATH": str(root) + os.pathsep + os.environ["PATH"], "TEST_KEYRING": str(root / "keyring")})
+                                     "PATH": str(root) + os.pathsep + os.environ["PATH"], "TEST_KEYRING": str(root / "keyring"),
+                                     "TEST_CLIPBOARD": str(root / "clipboard"), "WAYLAND_DISPLAY": ""})
         try:
             wait(ipc.exists, "IPC")
             with socket.socket(socket.AF_UNIX) as conn:
@@ -246,6 +251,10 @@ case "$1" in
 esac
 ''')
         keyring.chmod(0o700)
+        for command in ("xclip", "wl-paste"):
+            tool = root / command
+            tool.write_text('#!/bin/sh\ncat "$TEST_CLIPBOARD"\n')
+            tool.chmod(0o700)
         clip = root / "clip.mkv"
         poster = root / "poster.jpg"
         subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=15",
@@ -289,6 +298,14 @@ esac
             assert json.loads(get("play", {"id": "film-1"}))["ok"]
             p.call("stop")
             wait(lambda: p.get("idle-active"), "stop from posters")
+            p.call("script-message-to", "emby", "media-library", "en")
+            p.pick(home, "Paste media URL")
+            (root / "clipboard").write_text(base + "/fixture.mkv")
+            p.call("keypress", "Ctrl+v")
+            time.sleep(0.3)
+            p.call("keypress", "ENTER")
+            wait(lambda: p.get("media-title") == "Network video" and p.get("video-format"), "pasted direct URL")
+            p.call("stop")
         saved = (root / "media-library-profiles.json").read_text()
         assert TOKEN not in saved and PASSWORD not in saved
         assert json.loads(saved)["accounts"][0]["provider"] == "fnos"
@@ -323,7 +340,7 @@ esac
             wait(lambda: not (root / "keyring").exists(), "keyring removal")
         assert json.loads((root / "media-library-profiles.json").read_text())["accounts"] == []
         assert server.logins == 3
-    print("PASS: fnOS mock login, persistence, browse/season, subtitle, Range, seek, stop/resume, posters, search, keyring restore and forget")
+    print("PASS: fnOS mock login, persistence, browse/season, subtitle, Range, seek, stop/resume, posters, search, paste, keyring restore and forget")
 
 
 if __name__ == "__main__":

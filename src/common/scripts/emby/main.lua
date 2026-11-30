@@ -58,6 +58,7 @@ local strings = {
     keyring = {"System keyring unavailable. You can still sign in manually.", "系统凭据库不可用，下次可手动登录。", "系統憑證庫無法使用，下次可手動登入。"},
     link = {"Paste media URL", "粘贴媒体链接", "貼上媒體連結"},
     bad_link = {"This media URL is unsupported or needs a matching server account", "链接格式暂不支持，或需要先添加对应的服务器账号", "連結格式暫不支援，或須先新增對應的伺服器帳號"},
+    clipboard = {"Clipboard unavailable. On Linux, install wl-clipboard or xclip if needed.", "无法读取剪贴板。Linux 可安装 wl-clipboard 或 xclip。", "無法讀取剪貼簿。Linux 可安裝 wl-clipboard 或 xclip。"},
     incompatible = {"This fnOS version requires a supported authentication method", "此飞牛版本要求额外的接入认证", "此飛牛版本要求額外的接入驗證"},
 }
 
@@ -186,11 +187,25 @@ local function masked_prompt(submit, back, label, limit)
         submit(value)
     end)
     mp.add_forced_key_binding("Ctrl+v", bindings[5], function()
-        local clipboard = mp.get_property("clipboard/text")
-        if clipboard and #clipboard <= limit and not clipboard:find("%c") then
-            password = clipboard
-            draw()
+        local owner = cancel_password
+        local function paste(value)
+            if owner == cancel_password and type(value) == "string" and value ~= "" and
+                #value <= limit and not value:find("%c") then
+                password = value
+                draw()
+                return true
+            end
         end
+        mp.commandv("update-clipboard", "text")
+        if paste(mp.get_property("clipboard/text")) then return end
+        local args = mp.get_property("platform") == "linux" and
+            (os.getenv("WAYLAND_DISPLAY") and {"wl-paste", "-n"} or {"xclip", "-selection", "clipboard", "-o"})
+        if not args then mp.osd_message(t("clipboard"), 3); return end
+        mp.command_native_async({name = "subprocess", args = args, playback_only = false,
+            capture_stdout = true, capture_stderr = true, capture_size = limit + 1}, function(ok, result)
+            if owner ~= cancel_password then return end
+            if not (ok and result and result.status == 0 and paste(result.stdout)) then mp.osd_message(t("clipboard"), 3) end
+        end)
     end)
     mp.flush_keybindings()
     draw()
