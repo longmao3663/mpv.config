@@ -5071,6 +5071,7 @@ layouts["classic"] = function ()
         end
     end
 
+    right_side_button("media_library", 550)
     right_side_button("fullscreen", 550, user_opts.fullscreen_button)
     right_side_button("info", 650, user_opts.info_button)
     right_side_button("ontop", 750, user_opts.ontop_button and not (window_controls_enabled() and user_opts.ontop_in_topbar and state.ontop))
@@ -5291,6 +5292,7 @@ layouts["compact"] = function ()
         end
     end
 
+    right_side_button("media_library", 300)
     right_side_button("fullscreen", 300, user_opts.fullscreen_button)
     right_side_button("ontop", 400, user_opts.ontop_button and not (window_controls_enabled() and user_opts.ontop_in_topbar and state.ontop))
     right_side_button("sub_track", 500, user_opts.subtitles_button and state.sub_track_count > 0)
@@ -5468,6 +5470,7 @@ layouts["mini"] = function ()
         end
     end
 
+    right_side_button("media_library", 250)
     right_side_button("fullscreen", 250, user_opts.fullscreen_button)
     right_side_button("ontop", 300, user_opts.ontop_button and not (window_controls_enabled() and user_opts.ontop_in_topbar and state.ontop))
     right_side_button("sub_track", 400, user_opts.subtitles_button and state.sub_track_count > 0)
@@ -5653,6 +5656,7 @@ layouts["modern-image"] = function ()
     end
 
     -- right side
+    right_side_button("media_library", 350)
     if fullscreen_button then right_side_button("fullscreen", 350) end
     if info_button then right_side_button("info", 400) end
     if ontop_button then right_side_button("ontop", 450) end
@@ -6108,6 +6112,15 @@ local function osc_init()
     ne.content = function() return state.fullscreen and icons.fullscreen_exit or icons.fullscreen end
     ne.tooltipF = function() return state.fullscreen and locale.fullscreen_exit or locale.fullscreen end
     bind_buttons("fullscreen")
+
+    ne = new_element("media_library", "button")
+    ne.content = icons.playlist
+    ne.tooltipF = function()
+        return ({zh = "媒体库", ["zh-TW"] = "媒體庫"})[user_opts.language] or "Media library"
+    end
+    ne.eventresponder["mbtn_left_up"] = function()
+        mp.commandv("script-message-to", "emby", "media-library", user_opts.language)
+    end
 
     --info
     ne = new_element("info", "button")

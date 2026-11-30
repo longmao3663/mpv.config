@@ -20,6 +20,26 @@
 
   <a href="https://github.com/akFace/mpv.config/releases/latest"><img alt="Releases" src="https://img.shields.io/github/v/release/akface/mpv.config.svg?style=for-the-badge&labelColor=140B2D&label=%E2%86%93%20Download&color=00B8D4"></a>
 
+## Media library sign-in
+
+Click **Media library** in the mpv controls or press `Ctrl+Alt+L`. Choose Emby or fnOS Media, then enter the server URL, username, and password. The player remembers the address and username by default. For automatic sign-in on Linux, enable the system keyring and install `secret-tool` (the `libsecret-tools` package on Debian/Ubuntu).
+
+The fnOS preview supports NAS password authentication and same-origin original streams on compatible servers. It has been exercised with a local protocol fixture. The target NAS release still needs hardware verification. Python 3.9+ is used for storing profiles on Linux and opening the poster window. API requests use the system `curl`.
+
+## Emby media library
+
+Press `Ctrl+Alt+E` or choose **Open → Emby media library**. Add a server account with its full URL (for example, `https://nas.example.com:8920`), username, and password. Use HTTPS over public networks. mpv saves the URL and username and keeps the sign-in token in memory for the current run.
+
+Browse libraries, search titles, resume playback, and select episodes by season. mpv plays the original file with available text subtitles and syncs viewing progress to Emby. Picking an episode starts it within the season queue.
+
+### Poster library
+
+Press `Ctrl+Alt+B` or choose **Open → Emby poster library**, then select an account. You can also choose **Open poster library** in the signed-in menu. Browse posters, search, filter by genre and viewing status, see cast profiles, and select episodes by season. **Play in mpv** waits for mpv to confirm the file loaded. Closing a detail view returns you to the same position in the list.
+
+The poster library needs **Python 3.9 or newer**. Chrome, Edge or Chromium opens it in an app window when available. Other systems use the default browser. If Python is outside PATH, set `python=/path/to/python3` in `script-opts/emby-library.conf`. The window uses your current mpv login over loopback and disconnects when mpv exits.
+
+Emby requires mpv's native libcurl backend. Check for `curl-max-redirects` in `mpv --list-options`. The in-player lists use `curl` on Linux and macOS and system PowerShell on Windows. Playback currently uses same-origin Emby direct streams.
+
 ## Home Pages
 
 - 🎉 Official website: [https://mpvconfig.github.io](https://mpvConfig.github.io/)

@@ -27,6 +27,28 @@
 
   <a href="https://github.com/akFace/mpv.config/releases/latest"><img alt="Releases" src="https://img.shields.io/github/v/release/akface/mpv.config.svg?style=for-the-badge&labelColor=140B2D&label=%E2%86%93%20Download&color=00B8D4"></a>
 
+## 媒体库登录
+
+点击播放器控制栏的「媒体库」，或者按 `Ctrl+Alt+L`。添加账号时选择 Emby 或飞牛影视，填写服务器地址、用户名和密码。默认记住服务器与用户名。Linux 安装 `secret-tool`（Debian/Ubuntu 的 `libsecret-tools`）并启用系统凭据库后，可以勾选「下次自动登录」。媒体库支持分类、搜索、继续观看、海报窗口和播放进度同步。
+
+飞牛请填写能直接访问影视服务的完整 URL。首版支持能完成普通 NAS 登录的服务版本和同源原画流。访问码、OAuth 云登录、要求额外授权的版本、跨源 STRM 和带签名的直链按兼容性另行验证。飞牛功能已用模拟 NAS 验证，真实设备兼容性需要在你的 NAS 上确认。使用 Linux 便携包需系统提供 `curl` 和 Python 3.9+（保存账号和海报窗口）。
+
+[软件架构与验收方案](docs/mpv-emby-fnos-design.md)
+
+## Emby 媒体库
+
+按 `Ctrl+Alt+E`，或从右键菜单的「打开 → Emby 媒体库」进入。选择「添加服务器账号」，输入完整地址（例如 `https://nas.example.com:8920`）、用户名和密码。公共网络请使用 HTTPS。播放器将地址和用户名写入配置，登录令牌只保留在进程内存中。
+
+可按分类、搜索或继续观看进入片库，按季选集，播放原片及支持的文本外挂字幕。进度同步到 Emby 账号。所选剧集会从对应位置加入本季队列。
+
+### 海报媒体库
+
+按 `Ctrl+Alt+B`，或从「打开 → Emby 海报媒体库」选择账号。也可以在已登录的 Emby 菜单中选择「打开海报媒体库」。窗口提供海报网格、继续观看、搜索、题材及观看状态筛选、演员信息和按季选集。选择「在 mpv 播放」后，媒体库会等播放器确认载入。关闭影片详情可回到原列表位置。
+
+海报窗口需要 **Python 3.9 或更新版本**。装有 Chrome、Edge 或 Chromium 时会使用独立应用窗口，其他情况会交给默认浏览器。若 Python 不在 PATH 中，可在 `script-opts/emby-library.conf` 中用 `python=/path/to/python3` 指定。窗口复用本次 mpv 登录，使用本机回环连接，随播放器退出关闭连接。
+
+Emby 功能需要支持原生 libcurl 后端的 mpv（使用 `mpv --list-options` 确认有 `curl-max-redirects`）。播放器内列表的 API 请求在 Linux 和 macOS 使用 `curl`，在 Windows 使用系统 PowerShell。当前取流范围为 Emby 同源直放。
+
 ## 主页
 
 - 🎉 网站主页：[https://mpvconfig.github.io](https://mpvConfig.github.io/)

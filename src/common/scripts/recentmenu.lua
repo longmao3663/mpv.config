@@ -354,7 +354,8 @@ function on_load()
     current_item = { nil, nil, nil }
     if not o.enabled then return end
     local path = mp.get_property("path")
-    if not path then return end
+    -- Emby playlist entries are resolved for the current session.
+    if not path or path:match("^emby://") or path:match("^media%-library://") then return end
     path = mp.command_native({ "normalize-path", path })
     local dir, filename, extension = split_path(path)
     local title = filename

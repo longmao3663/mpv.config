@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Emby · mpv</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <button class="brand" id="brand" type="button"><span class="brand-icon" aria-hidden="true">▶</span><span><span id="service-name">Emby</span> <small>· mpv</small></span></button>
+    <nav id="navigation" aria-label="媒体库导航"></nav>
+    <div class="connection"><span></span><span id="connection">连接中</span></div>
+  </aside>
+  <main>
+    <header class="topbar">
+      <form id="search-form" role="search">
+        <span class="search-icon" aria-hidden="true"></span>
+        <input id="search" type="search" maxlength="160" placeholder="搜索片名、剧集…" aria-label="搜索片名、剧集">
+        <kbd aria-hidden="true">/</kbd>
+      </form>
+      <div class="account" id="account" hidden><span class="avatar" id="avatar"></span><span id="account-name"></span></div>
+    </header>
+    <div class="workspace" id="workspace" aria-busy="true">
+      <p class="state" role="status" id="startup">正在读取媒体库…</p>
+    </div>
+  </main>
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div id="detail-body"></div>
+    <form method="dialog"><button type="submit" class="close" id="close-detail" aria-label="关闭详情">×</button></form>
+  </dialog>
+  <div id="notice" class="notice" role="status" hidden></div>
+</body>
+</html>
